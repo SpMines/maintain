@@ -1,724 +1,707 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Machine Maintenance</title>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Intelligence Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* =============================================================
+   COMPANY INTELLIGENCE DASHBOARD
+   Font: Jost · macOS-style bottom dock · multi-color themes
+   Real data only · No dead buttons
+   ============================================================= */
 :root{
-  --ink:#14161c; --muted:#6b7280; --line:#e3e6ec; --soft:#f6f7fa;
-  --brand:#1f2430; --ok:#12805c; --okbg:#e7f6f0; --bad:#c22b2b; --badbg:#fdecec;
-  --na:#7a7f8a; --nabg:#f0f1f4; --amber:#a86a00; --amberbg:#fff5e3;
+  /* base (dark) */
+  --bg:#0b1220; --bg-2:#111a2e; --surface:#161c28; --card:#182134;
+  --line:#243047; --line-2:#2d3a52;
+  --text:#eef3fb; --muted:#9fb0cc; --faint:#6b7a96;
+  --green:#22c55e; --amber:#f59e0b; --red:#ef4444;
+  --radius:16px; --radius-sm:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  /* accent — overridden by theme swatches */
+  --acc:#3b82f6; --acc-2:#60a5fa; --acc-ghost:rgba(59,130,246,.14);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
-body{font-family:'Jost',system-ui,Arial,sans-serif;background:#f2f4f7;color:var(--ink);font-size:15px;line-height:1.45}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px 130px}
+[data-base="light"]{
+  --bg:#eef2f8; --bg-2:#e7edf6; --surface:#f4f7fb; --card:#ffffff;
+  --line:#dde5f0; --line-2:#cfd9e8;
+  --text:#0d1526; --muted:#55657f; --faint:#8696ad;
+  --shadow:0 10px 30px rgba(13,21,38,.09);
+  --acc-ghost:rgba(59,130,246,.10);
+}
+/* accent presets */
+[data-acc="blue"]   {--acc:#3b82f6;--acc-2:#60a5fa;--acc-ghost:rgba(59,130,246,.14)}
+[data-acc="violet"] {--acc:#8b5cf6;--acc-2:#a78bfa;--acc-ghost:rgba(139,92,246,.16)}
+[data-acc="emerald"]{--acc:#10b981;--acc-2:#34d399;--acc-ghost:rgba(16,185,129,.16)}
+[data-acc="rose"]   {--acc:#f43f5e;--acc-2:#fb7185;--acc-ghost:rgba(244,63,94,.16)}
+[data-acc="amber"]  {--acc:#f59e0b;--acc-2:#fbbf24;--acc-ghost:rgba(245,158,11,.16)}
+[data-acc="cyan"]   {--acc:#06b6d4;--acc-2:#22d3ee;--acc-ghost:rgba(6,182,212,.16)}
 
-/* ---------- top bar ---------- */
-.top{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
-.top-in{max-width:640px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:10px}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
-.tt{font-weight:600;font-size:16px;line-height:1.1}
-.ts{font-size:11.5px;color:var(--muted)}
-.tabs{display:flex;gap:6px;margin-left:auto}
-.tab{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-family:inherit;font-size:13px;color:var(--muted);cursor:pointer}
-.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Jost',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;min-height:100vh;transition:background .3s,color .3s;
+  padding-bottom:110px; /* room for dock */
+}
+h1,h2,h3,h4,.bold{font-weight:700}
 
-/* ---------- banner ---------- */
-#banner{display:none;padding:9px 14px;font-size:13px;text-align:center}
-#banner.ok{display:block;background:var(--okbg);color:var(--ok)}
-#banner.err{display:block;background:var(--badbg);color:var(--bad)}
-#banner a{color:inherit;font-weight:600}
+/* ---------- topbar ---------- */
+.topbar{
+  display:flex;align-items:center;gap:16px;padding:18px 26px;border-bottom:1px solid var(--line);
+  background:var(--surface);position:sticky;top:0;z-index:20;
+}
+.topbar .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc-2));
+  display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;box-shadow:0 6px 18px var(--acc-ghost);flex-shrink:0}
+.topbar h1{font-size:19px;line-height:1.1}
+.topbar .sub{font-size:12.5px;color:var(--faint);font-weight:500}
+.spacer{flex:1}
+.btn{
+  font-family:inherit;font-weight:600;font-size:13.5px;border:1px solid var(--line-2);
+  background:var(--card);color:var(--text);padding:9px 16px;border-radius:var(--radius-sm);
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.15s,transform .08s;
+}
+.btn:hover{border-color:var(--acc);color:var(--acc-2)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc-2));border:0;color:#fff;box-shadow:0 6px 16px var(--acc-ghost)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icobtn{width:38px;height:38px;padding:0;justify-content:center;font-size:16px}
+
+/* theme popover */
+.theme-pop{position:relative}
+.theme-menu{position:absolute;right:0;top:46px;background:var(--card);border:1px solid var(--line-2);
+  border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:none;z-index:30;width:210px}
+.theme-menu.show{display:block;animation:pop .2s ease}
+.theme-menu .lbl{font-size:11px;color:var(--faint);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin:4px 2px 9px}
+.swatches{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
+.sw:hover{transform:scale(1.12)} .sw.active{border-color:var(--text)}
+.sw.blue{background:#3b82f6}.sw.violet{background:#8b5cf6}.sw.emerald{background:#10b981}
+.sw.rose{background:#f43f5e}.sw.amber{background:#f59e0b}.sw.cyan{background:#06b6d4}
+.base-toggle{display:flex;gap:8px}
+.base-toggle button{flex:1;font-family:inherit;font-size:13px;font-weight:600;padding:8px;border-radius:9px;
+  border:1px solid var(--line-2);background:var(--bg-2);color:var(--muted);cursor:pointer;transition:.15s}
+.base-toggle button.active{background:var(--acc-ghost);color:var(--acc-2);border-color:var(--acc)}
+
+/* ---------- content ---------- */
+.content{padding:26px;max-width:1300px;margin:0 auto;width:100%}
+/* center everything inside the content area */
+.content{display:flex;flex-direction:column;align-items:center}
+.page{width:100%}
+.section-h{justify-content:center;text-align:center}
+.page{display:none}
+.page.active{display:block}
+.page.active>*{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
 
 /* ---------- cards ---------- */
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
-.card h2{margin:0 0 3px;font-size:16px;font-weight:600}
-.card p.hint{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
-label{display:block;font-size:12.5px;font-weight:500;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px}
-label:first-child{margin-top:0}
-input,select,textarea{width:100%;font-family:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--brand)}
-textarea{min-height:78px;resize:vertical}
-.row2{display:flex;gap:10px}
-.row2>div{flex:1}
+.grid{display:grid;gap:16px}
+.g-stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}
+.stat{position:relative;overflow:hidden;text-align:center}
+.stat:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.stat .lbl{font-size:12.5px;color:var(--muted);font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.stat .val{font-size:34px;font-weight:800;margin-top:8px;line-height:1;animation:countpop .4s cubic-bezier(.2,.8,.2,1)}
+.stat .meta{font-size:12.5px;color:var(--faint);margin-top:7px;font-weight:500}
+.stat .ring{position:absolute;right:-20px;top:-20px;width:92px;height:92px;border-radius:50%;
+  background:radial-gradient(circle,var(--acc-ghost),transparent 70%)}
+.stat.good .val{color:var(--green)} .stat.warn .val{color:var(--amber)} .stat.bad .val{color:var(--red)}
+@keyframes countpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-h{display:flex;align-items:center;gap:10px;margin:26px 0 14px;flex-wrap:wrap}
+.section-h h2{font-size:16px} .section-h .hint{font-size:12.5px;color:var(--faint);font-weight:500}
+.meter{height:10px;border-radius:6px;background:var(--bg-2);overflow:hidden;margin-top:14px}
+.meter>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--green),var(--acc-2));transition:width .6s}
 
-/* ---------- buttons ---------- */
-.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:11px;padding:13px 18px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;width:100%}
-.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
-.btn.sm{width:auto;padding:9px 15px;font-size:13.5px}
-.btn:disabled{opacity:.5}
+/* ---------- table ---------- */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card)}
+th{background:var(--surface);color:var(--muted);text-align:left;padding:13px 15px;font-weight:600;
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:12px 15px;border-bottom:1px solid var(--line);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--bg-2)}
+tbody tr{animation:rowin .25s ease both}
+@keyframes rowin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600}
+.pill.high{background:rgba(239,68,68,.15);color:#fca5a5} .pill.medium{background:rgba(245,158,11,.15);color:#fcd34d}
+.pill.low{background:rgba(96,165,250,.15);color:#93c5fd}
+.pill.on{background:rgba(34,197,94,.15);color:#86efac} .pill.off{background:rgba(107,122,150,.18);color:var(--faint)}
+.tag{font-size:11px;color:var(--faint);font-family:ui-monospace,monospace}
 
-/* ---------- pick tiles ---------- */
-.tiles{display:flex;gap:10px}
-.tile{flex:1;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 12px;text-align:center;cursor:pointer;font-family:inherit}
-.tile.on{border-color:var(--brand);background:var(--soft);box-shadow:inset 0 0 0 1px var(--brand)}
-.tile b{display:block;font-size:15px;font-weight:600}
-.tile span{font-size:11.5px;color:var(--muted)}
-.tile .em{font-size:22px;display:block;margin-bottom:4px}
+/* ---------- empty / loading ---------- */
+.empty{text-align:center;padding:52px 20px;color:var(--faint)}
+.empty .ic{font-size:44px;margin-bottom:12px}
+.empty b{display:block;color:var(--muted);font-size:15px;margin-bottom:4px}
+.loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:52px;color:var(--muted)}
+.spin{width:22px;height:22px;border:3px solid var(--line-2);border-top-color:var(--acc);border-radius:50%;animation:rot .7s linear infinite;display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
 
-/* ---------- checklist ---------- */
-.grp{border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:12px;overflow:hidden}
-.grph{display:flex;align-items:center;gap:9px;padding:13px 14px;cursor:pointer;background:var(--soft);border-bottom:1px solid var(--line)}
-.grph b{font-size:14.5px;font-weight:600}
-.chip{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.3px}
-.chip.due{background:var(--amberbg);color:var(--amber)}
-.chip.done{background:var(--okbg);color:var(--ok)}
-.chip.cnt{background:var(--nabg);color:var(--na);margin-left:auto}
-.arw{font-size:12px;color:var(--muted);transition:.2s}
-.grp.open .arw{transform:rotate(180deg)}
-.grpb{display:none;padding:4px 0}
-.grp.open .grpb{display:block}
-.item{padding:12px 14px;border-bottom:1px solid #f0f2f5}
-.item:last-child{border-bottom:0}
-.item .en{font-size:14px;font-weight:500}
-.item .bn{font-size:13px;color:#4b5563;margin-top:2px}
-.item .tag{display:inline-block;font-size:10px;background:var(--amberbg);color:var(--amber);padding:2px 7px;border-radius:20px;margin-top:5px;font-weight:600}
-.opts{display:flex;gap:7px;margin-top:9px}
-.opt{flex:1;font-family:inherit;font-size:13.5px;font-weight:600;padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
-.opt.on-ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
-.opt.on-bad{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
-.opt.on-na{background:var(--nabg);border-color:#c9ccd3;color:#4b5563}
-.rmk{margin-top:8px;display:none}
-.rmk.show{display:block}
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(5,9,18,.6);backdrop-filter:blur(3px);display:none;
+  align-items:center;justify-content:center;z-index:60;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);width:100%;max-width:520px;
+  box-shadow:0 30px 80px rgba(0,0,0,.5);animation:pop .22s ease}
+.modal .head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.modal .head h3{font-size:16px} .modal .body{padding:22px}
+.modal .foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.field input,.field select{width:100%;font-family:inherit;font-size:14px;color:var(--text);background:var(--bg-2);
+  border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:11px 13px;outline:none;transition:.15s}
+.field input:focus,.field select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-ghost)}
 
-/* ---------- list ---------- */
-.ent{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #f0f2f5;cursor:pointer}
-.ent:last-child{border-bottom:0}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
-.dot.bad{background:var(--bad)}
-.ent .n{font-size:14px;font-weight:500}
-.ent .m{font-size:11.5px;color:var(--muted)}
-.ent .r{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+/* -------- unified FORM styling (existing + future forms) --------
+   Centered card, centered title + actions, labels centered,
+   inputs keep left-aligned text for readability. */
+.form-card{max-width:560px;width:100%;margin:0 auto}
+.form-card .form-title{font-size:17px;font-weight:700;text-align:center;margin-bottom:4px}
+.form-card .form-sub{font-size:12.5px;color:var(--faint);text-align:center;margin-bottom:20px}
+.form-card .field label{text-align:center}
+.form-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+/* modal: center title + full-width primary action for forms */
+.modal .body .field label{text-align:left}  /* modals keep left labels (denser) */
+.preview-box{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;font-size:12.5px;color:var(--muted);max-height:180px;overflow:auto}
 
-/* ---------- sticky submit ---------- */
-.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:11px 14px calc(11px + env(safe-area-inset-bottom));z-index:40}
-.sticky-in{max-width:640px;margin:0 auto;display:flex;gap:10px;align-items:center}
-.sticky .sum{font-size:12px;color:var(--muted);flex:none}
+/* ---------- toast ---------- */
+#toasts{position:fixed;bottom:130px;right:22px;z-index:100;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--card);border:1px solid var(--line-2);border-left:4px solid var(--acc);border-radius:var(--radius-sm);
+  padding:13px 17px;min-width:260px;box-shadow:var(--shadow);font-size:13.5px;animation:slidein .25s ease}
+.toast.ok{border-left-color:var(--green)} .toast.err{border-left-color:var(--red)} .toast.warn{border-left-color:var(--amber)}
+@keyframes slidein{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 
-/* ---------- modal + toast ---------- */
-.mask{position:fixed;inset:0;background:rgba(15,18,25,.45);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;z-index:9998;padding:18px}
-.mask.on{display:flex}
-.modal{background:#fff;border-radius:16px;width:100%;max-width:440px;margin:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
-.modal h3{margin:0 0 6px;font-size:17px;font-weight:600}
-.modal p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
-.mbtns{display:flex;gap:10px;margin-top:16px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:#14161c;color:#fff;font-size:13.5px;padding:11px 18px;border-radius:10px;z-index:10001;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
-#toast.on{opacity:1}
-#toast.err{background:var(--bad)}
-.loading{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 0}
-.foot{text-align:center;font-size:11px;color:#9aa0ac;margin:22px 0 4px}
-.hide{display:none !important}
+/* ---------- setup banner ---------- */
+.setup-banner{background:linear-gradient(135deg,var(--acc-ghost),transparent);border:1px solid var(--acc);
+  border-radius:var(--radius);padding:18px 20px;margin-bottom:20px;font-size:13.5px;color:var(--muted);display:none}
+.setup-banner.show{display:block} .setup-banner code{background:var(--bg-2);padding:2px 7px;border-radius:5px;color:var(--acc-2);font-size:12.5px}
+
+/* =============================================================
+   macOS-STYLE BOTTOM DOCK
+   ============================================================= */
+.dock-wrap{position:fixed;left:0;right:0;bottom:22px;display:flex;justify-content:center;z-index:50;pointer-events:none}
+.dock{
+  pointer-events:auto;display:flex;align-items:flex-end;gap:6px;padding:10px 14px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);
+}
+[data-base="light"] .dock{background:rgba(255,255,255,.6);border-color:rgba(13,21,38,.08);
+  box-shadow:0 18px 50px rgba(13,21,38,.18),inset 0 1px 0 rgba(255,255,255,.8)}
+.dock-item{
+  pointer-events:auto;position:relative;width:54px;height:54px;border:0;background:transparent;cursor:pointer;
+  display:grid;place-items:center;font-size:27px;line-height:1;border-radius:16px;
+  transition:transform .2s cubic-bezier(.2,.9,.3,1.3);
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));
+}
+.dock-item .em{transition:transform .2s cubic-bezier(.2,.9,.3,1.3)}
+.dock-item:hover{transform:translateY(-10px) scale(1.18)}
+.dock-item:hover + .dock-item,.dock-item:has(+ .dock-item:hover){transform:translateY(-4px) scale(1.06)}
+.dock-item:active{transform:translateY(-4px) scale(1.05)}
+.dock-item.active::after{content:'';position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:var(--acc-2);box-shadow:0 0 8px var(--acc-2)}
+/* tooltip */
+.dock-item::before{content:attr(data-tip);position:absolute;bottom:62px;left:50%;transform:translateX(-50%) scale(.9);
+  background:var(--card);color:var(--text);border:1px solid var(--line-2);padding:5px 10px;border-radius:8px;
+  font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;box-shadow:var(--shadow)}
+.dock-item:hover::before{opacity:1;transform:translateX(-50%) scale(1)}
+.dock-sep{width:1px;height:38px;align-self:center;background:rgba(255,255,255,.18);margin:0 4px}
+[data-base="light"] .dock-sep{background:rgba(13,21,38,.12)}
+
+@media(max-width:560px){
+  .dock-item{width:46px;height:46px;font-size:23px}
+  .topbar .sub{display:none}
+}
 </style>
 </head>
-<body>
+<body data-base="dark" data-acc="blue">
 
-<div class="top">
-  <div class="top-in">
-    <div class="logo">🔧</div>
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">CI</div>
     <div>
-      <div class="tt" id="coName">Machine Maintenance</div>
-      <div class="ts" id="whoLine">Loading…</div>
+      <h1 id="pageTitle">Overview</h1>
+      <div class="sub" id="pageSub">Live company data monitoring</div>
     </div>
-    <div class="tabs">
-      <button class="tab on" id="tabNew" onclick="go('new')">New</button>
-      <button class="tab" id="tabRec" onclick="go('rec')">Records</button>
-    </div>
-  </div>
-</div>
-<div id="banner"></div>
-
-<div class="wrap">
-
-  <!-- ================= NEW ENTRY ================= -->
-  <div id="pgNew">
-
-    <div class="card" id="cardWho">
-      <h2>Who is filling this?</h2>
-      <p class="hint">আপনার নাম বেছে নিন</p>
-      <select id="empSel" onchange="onEmp()"><option value="">— Select your name —</option></select>
-    </div>
-
-    <div class="card hide" id="cardMode">
-      <h2>What are you doing?</h2>
-      <p class="hint">আপনি কী করছেন?</p>
-      <div class="tiles">
-        <button class="tile on" id="tPrd" onclick="setMode('Periodic')">
-          <span class="em">📋</span><b>Checklist</b><span>Daily / Weekly / Monthly</span>
-        </button>
-        <button class="tile" id="tMnt" onclick="setMode('Maintenance')">
-          <span class="em">🛠</span><b>Breakdown</b><span>Repair / problem entry</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="card hide" id="cardMachine">
-      <h2>Which machine?</h2>
-      <p class="hint">কোন মেশিন? তালিকায় না থাকলে "Other" বেছে নিয়ে নম্বর লিখুন</p>
-      <select id="macSel" onchange="onMachine()"><option value="">— Select machine —</option></select>
-      <div id="otherBox" class="hide">
-        <label>Machine tag / model number</label>
-        <input id="macOther" placeholder="e.g. K-2216200 or Bharat Bijlee 2.2 HP" oninput="onOther()">
-        <label>Machine type</label>
-        <select id="macOtherType" onchange="renderChecklist()">
-          <option value="MOTOR">Motor</option>
-          <option value="PUMP">Pump</option>
-          <option value="FILTER">Filter</option>
-        </select>
-      </div>
-      <div id="macInfo" class="hint" style="margin-top:10px"></div>
-    </div>
-
-    <!-- periodic checklist -->
-    <div id="checkArea" class="hide"></div>
-
-    <div class="card hide" id="cardExtra">
-      <label>Running hours / meter reading (optional)</label>
-      <input id="runHrs" placeholder="e.g. 1240">
-      <label>Remarks (optional)</label>
-      <textarea id="remarks" placeholder="Anything the supervisor should know…"></textarea>
-    </div>
-
-    <!-- breakdown form -->
-    <div id="bdArea" class="hide">
-      <div class="card">
-        <h2>Breakdown details</h2>
-        <p class="hint">কী সমস্যা হয়েছে, কে সারিয়েছে, কত খরচ</p>
-        <label>Problem type *</label>
-        <select id="bdProblem">
-          <option value="">— Select —</option>
-          <option>Breakdown — machine not running</option>
-          <option>Abnormal noise / vibration</option>
-          <option>Overheating</option>
-          <option>Water / oil leakage</option>
-          <option>Electrical fault</option>
-          <option>Bearing failure</option>
-          <option>Belt / coupling problem</option>
-          <option>Routine servicing</option>
-          <option>Other</option>
-        </select>
-        <label>What happened? *</label>
-        <textarea id="bdDesc" placeholder="Describe the problem in simple words"></textarea>
-        <label>Action taken</label>
-        <textarea id="bdAction" placeholder="What was done to fix it"></textarea>
-        <label>Parts changed</label>
-        <input id="bdParts" placeholder="e.g. bearing 6205, capacitor">
-        <div class="row2">
-          <div><label>Cost (₹)</label><input id="bdCost" inputmode="numeric" placeholder="10000"></div>
-          <div><label>Vendor / technician</label><input id="bdVendor" placeholder="e.g. Chandan"></div>
+    <div class="spacer"></div>
+    <div class="theme-pop">
+      <button class="btn icobtn" title="Theme" onclick="toggleThemeMenu(event)">🎨</button>
+      <div class="theme-menu" id="themeMenu">
+        <div class="lbl">Accent color</div>
+        <div class="swatches" id="swatches">
+          <div class="sw blue" data-acc="blue"></div>
+          <div class="sw violet" data-acc="violet"></div>
+          <div class="sw emerald" data-acc="emerald"></div>
+          <div class="sw rose" data-acc="rose"></div>
+          <div class="sw amber" data-acc="amber"></div>
+          <div class="sw cyan" data-acc="cyan"></div>
         </div>
-        <div class="row2">
-          <div><label>Down from</label><input id="bdFrom" type="datetime-local"></div>
-          <div><label>Down to</label><input id="bdTo" type="datetime-local"></div>
+        <div class="lbl">Appearance</div>
+        <div class="base-toggle">
+          <button data-base="dark" onclick="setBase('dark')">🌙 Dark</button>
+          <button data-base="light" onclick="setBase('light')">☀️ Light</button>
         </div>
-        <label>Status</label>
-        <select id="bdStatus"><option>Closed</option><option>Open</option></select>
       </div>
     </div>
-
-    <div class="foot" id="verFoot"></div>
+    <button class="btn" id="syncBtn" onclick="runSync()"><span id="syncIc">⟳</span> Sync Now</button>
   </div>
 
-  <!-- ================= RECORDS ================= -->
-  <div id="pgRec" class="hide">
-    <div class="card">
-      <h2>Recent entries</h2>
-      <p class="hint">Tap any row to open its A4 report</p>
-      <div class="row2">
-        <div><label>From</label><input id="fFrom" type="date"></div>
-        <div><label>To</label><input id="fTo" type="date"></div>
-      </div>
-      <label>Machine</label>
-      <select id="fMac"><option value="">All machines</option></select>
-      <div style="margin-top:12px"><button class="btn ghost sm" onclick="loadEntries()">Apply filter</button></div>
+  <!-- CONTENT -->
+  <div class="content">
+
+    <div class="setup-banner" id="setupBanner">
+      <b style="color:var(--acc-2)">⚙️ Connect the backend</b><br>
+      Open <b style="color:var(--acc-2)">Settings</b> in the dock and add your Apps Script URL + token. Until then the dashboard shows nothing — by design, never fake data.
     </div>
-    <div class="card"><div id="entList" class="loading">Loading…</div></div>
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div id="ov-body"><div class="loading"><div class="spin"></div> Loading live metrics…</div></div>
+    </section>
+
+    <!-- SHEETS -->
+    <section class="page" id="page-sheets">
+      <div class="section-h"><h2>Connected Sheets</h2><span class="hint">Read-only. Source data is never modified.</span>
+        <div class="spacer"></div><button class="btn primary" onclick="openAddConn()">+ Add Sheet</button></div>
+      <div id="sheets-body"><div class="loading"><div class="spin"></div> Loading…</div></div>
+    </section>
+
+    <!-- ISSUES -->
+    <section class="page" id="page-issues">
+      <div class="section-h"><h2>Detected Issues</h2><span class="hint" id="issuesHint"></span>
+        <div class="spacer"></div>
+        <select class="btn" id="sevFilter" onchange="loadIssues()" style="padding-right:12px">
+          <option value="">All severities</option><option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option><option value="LOW">Low</option>
+        </select></div>
+      <div id="issues-body"><div class="loading"><div class="spin"></div> Loading…</div></div>
+    </section>
+
+    <!-- RULES -->
+    <section class="page" id="page-rules">
+      <div class="section-h"><h2>Validation Rules</h2><span class="hint">Configurable — add rules without touching code.</span>
+        <div class="spacer"></div><button class="btn primary" onclick="openAddRule()">+ Add Rule</button></div>
+      <div id="rules-body"><div class="loading"><div class="spin"></div> Loading…</div></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="page" id="page-logs">
+      <div class="section-h"><h2>Sync &amp; System Logs</h2><span class="hint">Audit trail of every run.</span></div>
+      <div id="logs-body"><div class="loading"><div class="spin"></div> Loading…</div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="section-h"><h2>API Connection</h2><span class="hint">Set once. Stored in this browser only — never synced, never in code.</span></div>
+      <div class="card form-card">
+        <div class="field"><label>Apps Script Web App URL</label>
+          <input id="s_url" placeholder="https://script.google.com/macros/s/AKfy..../exec"></div>
+        <div class="field"><label>API Token</label>
+          <input id="s_token" type="password" placeholder="same token you set in setToken()"></div>
+        <div class="form-actions">
+          <button class="btn primary" onclick="saveApiCfg()">Save &amp; Connect</button>
+          <button class="btn" onclick="testApiCfg()">Test connection</button>
+          <button class="btn" onclick="clearApiCfg()">Clear</button>
+        </div>
+        <div style="text-align:center;margin-top:10px"><span id="s_status" class="tag"></span></div>
+        <div class="preview-box" id="s_info" style="margin-top:16px;display:none"></div>
+      </div>
+      <div class="card form-card" style="margin-top:16px">
+        <div class="lbl" style="font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:10px">Where do I get these?</div>
+        <div style="font-size:13.5px;color:var(--muted);line-height:1.7">
+          <b style="color:var(--text)">URL</b> — Apps Script editor → Deploy → New deployment → Web app → copy the <code style="background:var(--bg-2);padding:2px 6px;border-radius:5px;color:var(--acc-2)">/exec</code> link.<br>
+          <b style="color:var(--text)">Token</b> — the long random string you set inside <code style="background:var(--bg-2);padding:2px 6px;border-radius:5px;color:var(--acc-2)">setToken()</code> and ran once.
+        </div>
+      </div>
+    </section>
+
   </div>
 
-</div>
-
-<!-- sticky submit -->
-<div class="sticky hide" id="stickyBar">
-  <div class="sticky-in">
-    <div class="sum" id="progSum">0 / 0</div>
-    <button class="btn" id="submitBtn" onclick="submitEntry()">Submit ✅</button>
+  <!-- macOS DOCK -->
+  <div class="dock-wrap">
+    <nav class="dock" id="dock">
+      <button class="dock-item active" data-page="overview" data-tip="Overview"><span class="em">📊</span></button>
+      <button class="dock-item" data-page="sheets" data-tip="Sheets"><span class="em">🗂️</span></button>
+      <button class="dock-item" data-page="issues" data-tip="Issues"><span class="em">🚨</span></button>
+      <button class="dock-item" data-page="rules" data-tip="Rules"><span class="em">🧩</span></button>
+      <button class="dock-item" data-page="logs" data-tip="Logs"><span class="em">📜</span></button>
+      <div class="dock-sep"></div>
+      <button class="dock-item" data-page="settings" data-tip="Settings"><span class="em">⚙️</span></button>
+    </nav>
   </div>
-</div>
 
-<!-- modal -->
-<div class="mask" id="mask">
+<!-- ADD CONNECTION MODAL -->
+<div class="overlay" id="connModal">
   <div class="modal">
-    <h3 id="mTitle">Title</h3>
-    <p id="mBody">Body</p>
-    <div id="mExtra"></div>
-    <div class="mbtns">
-      <button class="btn ghost" id="mNo" onclick="closeModal()">Cancel</button>
-      <button class="btn" id="mYes">OK</button>
+    <div class="head"><h3>Add Google Sheet</h3><button class="btn icobtn" onclick="closeModal('connModal')">✕</button></div>
+    <div class="body">
+      <div class="field"><label>Spreadsheet URL or ID</label>
+        <input id="c_id" placeholder="https://docs.google.com/spreadsheets/d/..."></div>
+      <button class="btn" onclick="doPreview()">↓ Load tabs &amp; preview</button>
+      <div id="previewArea" style="margin-top:15px;display:none">
+        <div class="field"><label>Worksheet tab</label><select id="c_tab"></select></div>
+        <div class="field"><label>Connection name</label><input id="c_name" placeholder="e.g. SPMM Tripper – Master"></div>
+        <div class="field"><label>Sync frequency</label>
+          <select id="c_freq"><option>Daily</option><option>Hourly</option><option>Manual</option></select></div>
+        <div class="preview-box" id="c_preview"></div>
+      </div>
     </div>
+    <div class="foot"><button class="btn" onclick="closeModal('connModal')">Cancel</button>
+      <button class="btn primary" id="saveConnBtn" onclick="saveConn()" disabled>Add &amp; Monitor</button></div>
   </div>
 </div>
 
-<div id="toast"></div>
+<!-- ADD RULE MODAL -->
+<div class="overlay" id="ruleModal">
+  <div class="modal">
+    <div class="head"><h3>Add Validation Rule</h3><button class="btn icobtn" onclick="closeModal('ruleModal')">✕</button></div>
+    <div class="body">
+      <div class="field"><label>Connection</label><select id="r_conn"></select></div>
+      <div class="field"><label>Rule type</label>
+        <select id="r_type" onchange="ruleHint()">
+          <option value="REQUIRED">REQUIRED — column must not be blank</option>
+          <option value="CROSS_REQUIRED">CROSS_REQUIRED — if A set, B required</option>
+          <option value="OVERDUE">OVERDUE — date passed &amp; still pending</option>
+          <option value="VALID_DATE">VALID_DATE — must be a real date</option>
+          <option value="DUPLICATE">DUPLICATE — repeated key</option>
+          <option value="NUMERIC">NUMERIC — must be a number</option>
+        </select></div>
+      <div class="field"><label>Column</label><input id="r_col" placeholder="e.g. Status"></div>
+      <div class="field"><label>Param 1 <span class="tag" id="p1hint"></span></label><input id="r_p1"></div>
+      <div class="field"><label>Param 2 <span class="tag" id="p2hint"></span></label><input id="r_p2"></div>
+      <div class="field"><label>Severity</label><select id="r_sev"><option>HIGH</option><option selected>MEDIUM</option><option>LOW</option></select></div>
+      <div class="field"><label>Message</label><input id="r_msg" placeholder="Shown when the rule triggers"></div>
+    </div>
+    <div class="foot"><button class="btn" onclick="closeModal('ruleModal')">Cancel</button>
+      <button class="btn primary" onclick="saveRule()">Add Rule</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
 
 <script>
 /* =====================================================================
- * CONFIG — paste your GAS /exec URL here after deploying
- * ===================================================================== */
-var API_DEFAULT = 'PASTE_YOUR_GAS_EXEC_URL_HERE';
-var API = localStorage.getItem('mmc_api') || API_DEFAULT;
+   CONFIG — optional code defaults. Also settable live in Settings
+   (dock ⚙️), stored in browser localStorage. Live overrides code.
+   ===================================================================== */
+let API_URL   = '';
+let API_TOKEN = '';
+(function(){
+  try{
+    const u=localStorage.getItem('ci_api_url'), t=localStorage.getItem('ci_api_token');
+    if(u) API_URL=u; if(t) API_TOKEN=t;
+  }catch(e){}
+})();
 
-/* ---------------- state ---------------- */
-var ST = {
-  machines: [], employees: [], items: [], last: {},
-  mode: 'Periodic', emp: '', machine: null, otherText: '', otherType: 'MOTOR',
-  answers: {}, weeklyDays: 7, monthlyDays: 30, version: ''
-};
+let CONNECTIONS = [];
 
-/* ---------------- helpers ---------------- */
-function $(id){ return document.getElementById(id); }
-function esc(s){
-  return String(s === undefined || s === null ? '' : s)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+/* ---------- API ---------- */
+async function api(action, params={}){
+  if(!API_URL){ showSetup(); throw new Error('API not configured — open Settings'); }
+  const q = new URLSearchParams({action, token:API_TOKEN, ...params});
+  const res = await fetch(API_URL + '?' + q.toString(), {method:'GET'});
+  const j = await res.json();
+  if(!j.ok) throw new Error(j.error||'API error');
+  return j.data;
 }
-function toast(msg, isErr){
-  var t = $('toast');
-  t.textContent = msg;
-  t.className = 'on' + (isErr ? ' err' : '');
-  setTimeout(function(){ t.className = ''; }, 2600);
-}
-function modal(title, body, yesLabel, onYes, noLabel){
-  $('mTitle').textContent = title;
-  $('mBody').innerHTML = body;
-  $('mYes').textContent = yesLabel || 'OK';
-  $('mNo').textContent = noLabel || 'Cancel';
-  $('mNo').style.display = onYes ? '' : 'none';
-  $('mYes').onclick = function(){ closeModal(); if(onYes) onYes(); };
-  $('mask').classList.add('on');
-}
-function closeModal(){ $('mask').classList.remove('on'); $('mExtra').innerHTML = ''; }
+function showSetup(){ document.getElementById('setupBanner').classList.add('show'); }
 
-function api(payload){
-  return fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  }).then(function(r){ return r.text(); }).then(function(t){
-    try { return JSON.parse(t); }
-    catch(e){ throw new Error('Bad response from server. Check deployment access = Anyone.'); }
-  });
+/* ---------- THEME ---------- */
+function toggleThemeMenu(e){ e.stopPropagation(); document.getElementById('themeMenu').classList.toggle('show'); }
+document.addEventListener('click',()=>document.getElementById('themeMenu').classList.remove('show'));
+document.getElementById('themeMenu').addEventListener('click',e=>e.stopPropagation());
+function setAcc(a){
+  document.body.dataset.acc=a;
+  try{localStorage.setItem('ci_acc',a);}catch(e){}
+  document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('active',s.dataset.acc===a));
 }
+function setBase(b){
+  document.body.dataset.base=b;
+  try{localStorage.setItem('ci_base',b);}catch(e){}
+  document.querySelectorAll('.base-toggle button').forEach(x=>x.classList.toggle('active',x.dataset.base===b));
+}
+document.getElementById('swatches').addEventListener('click',e=>{
+  const s=e.target.closest('.sw'); if(s) setAcc(s.dataset.acc);
+});
+(function initTheme(){
+  let a='blue',b='dark';
+  try{a=localStorage.getItem('ci_acc')||a; b=localStorage.getItem('ci_base')||b;}catch(e){}
+  setAcc(a); setBase(b);
+})();
 
-function todayStr(){
-  var d = new Date();
-  return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
-}
-function daysBetween(a, b){
-  if(!a) return 9999;
-  var d1 = new Date(a + 'T00:00:00'), d2 = new Date(b + 'T00:00:00');
-  return Math.round((d2 - d1) / 86400000);
+/* ---------- toast ---------- */
+function toast(msg,type='ok'){
+  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(30px)';setTimeout(()=>t.remove(),250);},3200);
 }
 
-/* ---------------- boot ---------------- */
-function boot(){
-  if(!API || API.indexOf('macros') < 0){
-    banner('err', 'GAS URL not set. <a href="#" onclick="askUrl();return false">Set URL</a>');
-    return;
+/* ---------- DOCK NAV ---------- */
+const TITLES={overview:['Overview','Live company data monitoring'],sheets:['Sheets Manager','Connect & configure sources'],
+  issues:['Issues','Problems detected in your data'],rules:['Validation Rules','Configurable checks'],
+  logs:['Sync Logs','System audit trail'],settings:['API Settings','Connect the dashboard to your backend']};
+document.getElementById('dock').addEventListener('click',e=>{
+  const b=e.target.closest('.dock-item'); if(!b) return;
+  document.querySelectorAll('.dock-item').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const p=b.dataset.page;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('pageTitle').textContent=TITLES[p][0];
+  document.getElementById('pageSub').textContent=TITLES[p][1];
+  if(p==='overview')loadOverview(); if(p==='sheets')loadSheets();
+  if(p==='issues')loadIssues(); if(p==='rules')loadRules(); if(p==='logs')loadLogs();
+  if(p==='settings')fillApiCfg();
+});
+
+/* ---------- OVERVIEW ---------- */
+function statCard(lbl,val,meta,cls){return `<div class="card stat ${cls||''}"><div class="ring"></div>
+  <div class="lbl">${lbl}</div><div class="val">${val}</div><div class="meta">${meta||''}</div></div>`;}
+async function loadOverview(){
+  const box=document.getElementById('ov-body');
+  box.innerHTML='<div class="loading"><div class="spin"></div> Loading live metrics…</div>';
+  try{
+    const d=await api('overview');
+    const q=d.dataQuality;
+    box.innerHTML=`
+      <div class="grid g-stats">
+        ${statCard('Connected Sheets',d.connectedSheets,`${d.totalConnections} total`)}
+        ${statCard('Records Monitored',fmt(d.totalRecords),'across all sheets')}
+        ${statCard('Completed',fmt(d.done),'status = Done','good')}
+        ${statCard('Pending',fmt(d.pending),`${d.overdue} overdue`,d.overdue>0?'warn':'')}
+        ${statCard('Overdue',fmt(d.overdue),'past planned date',d.overdue>0?'bad':'good')}
+        ${statCard('Open Issues',fmt(d.openIssues),`${d.critical} critical · ${d.warnings} warning`,d.critical>0?'bad':(d.openIssues>0?'warn':'good'))}
+      </div>
+      <div class="section-h"><h2>Data Quality</h2><span class="hint">100 = no issues relative to records</span></div>
+      <div class="card">
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <div style="font-size:40px;font-weight:800;color:${q>=90?'var(--green)':q>=70?'var(--amber)':'var(--red)'}">${q===null?'—':q}</div>
+          <div style="color:var(--faint)">${q===null?'Run a sync to compute':'/ 100'}</div>
+        </div>
+        <div class="meter"><i style="width:${q||0}%"></i></div>
+      </div>
+      <div class="section-h"><h2>System</h2></div>
+      <div class="grid g-stats">
+        ${statCard('AI Monitoring',d.monitoring,d.monitoring==='Active'?'watching data':'no active sheets',d.monitoring==='Active'?'good':'warn')}
+        ${statCard('Last Sync',shortTime(d.lastSync),d.lastSync==='never'?'never run':'')}
+        ${statCard('Generated',shortTime(d.generatedAt),'this view')}
+      </div>`;
+  }catch(err){ box.innerHTML=errBox(err); }
+}
+
+/* ---------- SHEETS ---------- */
+async function loadSheets(){
+  const box=document.getElementById('sheets-body');
+  box.innerHTML='<div class="loading"><div class="spin"></div> Loading…</div>';
+  try{
+    CONNECTIONS=await api('connections');
+    if(!CONNECTIONS.length){box.innerHTML=empty('🗂️','No sheets connected','Add a Google Sheet to start monitoring.');return;}
+    let rows=CONNECTIONS.map(c=>`<tr>
+      <td><b>${esc(c.Name)}</b><br><span class="tag">${c.ConnID}</span></td>
+      <td>${esc(c.TabName)}</td>
+      <td>${fmt(c.LastRowCount||0)}</td>
+      <td>${c.LastSync||'<span class="tag">never</span>'}</td>
+      <td><span class="pill ${isOn(c.Enabled)?'on':'off'}">${isOn(c.Enabled)?'Monitoring':'Paused'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn" style="padding:6px 11px" onclick="toggleConn('${c.ConnID}',${!isOn(c.Enabled)})">${isOn(c.Enabled)?'Pause':'Resume'}</button>
+        <button class="btn" style="padding:6px 11px" onclick="removeConn('${c.ConnID}','${esc(c.Name)}')">Remove</button>
+      </td></tr>`).join('');
+    box.innerHTML=`<div class="tbl-wrap"><table><thead><tr>
+      <th>Connection</th><th>Tab</th><th>Rows</th><th>Last Sync</th><th>Status</th><th></th>
+      </tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(err){box.innerHTML=errBox(err);}
+}
+async function toggleConn(id,en){try{await api('toggleConnection',{connId:id,enabled:en});toast(en?'Monitoring resumed':'Monitoring paused');loadSheets();}catch(e){toast(e.message,'err');}}
+async function removeConn(id,name){
+  if(!confirm('Remove connection "'+name+'"? This only unlinks it from monitoring — your Google Sheet is untouched.'))return;
+  try{await api('removeConnection',{connId:id});toast('Connection removed');loadSheets();}catch(e){toast(e.message,'err');}
+}
+function openAddConn(){document.getElementById('c_id').value='';document.getElementById('previewArea').style.display='none';
+  document.getElementById('saveConnBtn').disabled=true;document.getElementById('connModal').classList.add('show');}
+function extractId(s){const m=String(s).match(/\/d\/([a-zA-Z0-9-_]+)/);return m?m[1]:s.trim();}
+async function doPreview(){
+  const id=extractId(document.getElementById('c_id').value);
+  if(!id){toast('Enter a URL or ID','warn');return;}
+  try{
+    const d=await api('preview',{spreadsheetId:id});
+    const sel=document.getElementById('c_tab');sel.innerHTML=d.tabs.map(t=>`<option>${esc(t)}</option>`).join('');
+    sel.onchange=()=>previewTab(id);
+    document.getElementById('previewArea').style.display='block';
+    document.getElementById('c_name').value=d.spreadsheetName+' – '+d.tabs[0];
+    document.getElementById('saveConnBtn').disabled=false;
+    previewTab(id);
+  }catch(e){toast(e.message,'err');}
+}
+async function previewTab(id){
+  const tab=document.getElementById('c_tab').value;
+  document.getElementById('c_name').value=document.getElementById('c_name').value.replace(/ – .*$/,' – '+tab);
+  try{
+    const d=await api('preview',{spreadsheetId:id,tabName:tab});
+    document.getElementById('c_preview').innerHTML=`<b>${fmt(d.totalRows)} data rows</b> · ${d.headers.length} columns<br><span class="tag">${d.headers.map(esc).join(' · ')}</span>`;
+  }catch(e){document.getElementById('c_preview').textContent=e.message;}
+}
+async function saveConn(){
+  const id=extractId(document.getElementById('c_id').value);
+  const body={spreadsheetId:id,tabName:document.getElementById('c_tab').value,
+    name:document.getElementById('c_name').value,frequency:document.getElementById('c_freq').value};
+  try{await api('addConnection',body);toast('Sheet connected','ok');closeModal('connModal');loadSheets();}catch(e){toast(e.message,'err');}
+}
+
+/* ---------- ISSUES ---------- */
+async function loadIssues(){
+  const box=document.getElementById('issues-body');
+  box.innerHTML='<div class="loading"><div class="spin"></div> Loading…</div>';
+  try{
+    const sev=document.getElementById('sevFilter').value;
+    const d=await api('issues',sev?{severity:sev,status:'OPEN'}:{status:'OPEN'});
+    document.getElementById('issuesHint').textContent=d.length+' open';
+    if(!d.length){box.innerHTML=empty('✅','No open issues','Your monitored data is clean, or run a sync to check.');return;}
+    let rows=d.map(i=>`<tr>
+      <td><span class="pill ${String(i.Severity).toLowerCase()}">${i.Severity}</span></td>
+      <td>${esc(i.Message||'')}</td>
+      <td>${esc(i.SheetName)}<br><span class="tag">${esc(i.TabName)} · row ${i.RowNumber}</span></td>
+      <td>${esc(i.Column)}</td>
+      <td class="tag">${esc(i.ActualValue)}</td>
+      <td><button class="btn" style="padding:6px 11px" onclick="resolve('${i.IssueID}')">Resolve</button></td>
+      </tr>`).join('');
+    box.innerHTML=`<div class="tbl-wrap"><table><thead><tr>
+      <th>Severity</th><th>Problem</th><th>Where</th><th>Column</th><th>Value</th><th></th>
+      </tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(err){box.innerHTML=errBox(err);}
+}
+async function resolve(id){try{await api('resolveIssue',{issueId:id});toast('Marked resolved');loadIssues();}catch(e){toast(e.message,'err');}}
+
+/* ---------- RULES ---------- */
+async function loadRules(){
+  const box=document.getElementById('rules-body');
+  box.innerHTML='<div class="loading"><div class="spin"></div> Loading…</div>';
+  try{
+    const d=await api('rules');
+    if(!d.length){box.innerHTML=empty('🧩','No rules yet','Add a validation rule to detect problems.');return;}
+    let rows=d.map(r=>`<tr>
+      <td><span class="tag">${r.RuleID}</span></td>
+      <td><b>${esc(r.RuleType)}</b></td>
+      <td>${esc(r.Column)}${r.Param1?` <span class="tag">+ ${esc(r.Param1)}</span>`:''}${r.Param2?` <span class="tag">= ${esc(r.Param2)}</span>`:''}</td>
+      <td><span class="pill ${String(r.Severity).toLowerCase()}">${r.Severity}</span></td>
+      <td>${esc(r.Message)}</td>
+      <td><span class="pill ${isOn(r.Enabled)?'on':'off'}">${isOn(r.Enabled)?'On':'Off'}</span></td>
+      <td><button class="btn" style="padding:6px 11px" onclick="toggleRule('${r.RuleID}',${!isOn(r.Enabled)})">${isOn(r.Enabled)?'Disable':'Enable'}</button></td>
+      </tr>`).join('');
+    box.innerHTML=`<div class="tbl-wrap"><table><thead><tr>
+      <th>ID</th><th>Type</th><th>Target</th><th>Severity</th><th>Message</th><th>State</th><th></th>
+      </tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(err){box.innerHTML=errBox(err);}
+}
+async function toggleRule(id,en){try{await api('toggleRule',{ruleId:id,enabled:en});toast('Rule updated');loadRules();}catch(e){toast(e.message,'err');}}
+const RULE_HINTS={
+  REQUIRED:['',''],CROSS_REQUIRED:['related column (required if trigger)','trigger value (optional, e.g. Done)'],
+  OVERDUE:['status column (e.g. Status)','pending value (e.g. Pending)'],VALID_DATE:['',''],
+  DUPLICATE:['2nd key column','3rd key column'],NUMERIC:['','']};
+function ruleHint(){const t=document.getElementById('r_type').value;
+  document.getElementById('p1hint').textContent=RULE_HINTS[t][0];document.getElementById('p2hint').textContent=RULE_HINTS[t][1];}
+async function openAddRule(){
+  try{CONNECTIONS=await api('connections');}catch(e){}
+  document.getElementById('r_conn').innerHTML=CONNECTIONS.map(c=>`<option value="${c.ConnID}">${esc(c.Name)}</option>`).join('');
+  ['r_col','r_p1','r_p2','r_msg'].forEach(x=>document.getElementById(x).value='');
+  ruleHint();document.getElementById('ruleModal').classList.add('show');
+}
+async function saveRule(){
+  const body={connId:document.getElementById('r_conn').value,ruleType:document.getElementById('r_type').value,
+    column:document.getElementById('r_col').value,param1:document.getElementById('r_p1').value,
+    param2:document.getElementById('r_p2').value,severity:document.getElementById('r_sev').value,
+    message:document.getElementById('r_msg').value};
+  if(!body.column){toast('Column required','warn');return;}
+  try{await api('addRule',body);toast('Rule added');closeModal('ruleModal');loadRules();}catch(e){toast(e.message,'err');}
+}
+
+/* ---------- LOGS ---------- */
+async function loadLogs(){
+  const box=document.getElementById('logs-body');
+  box.innerHTML='<div class="loading"><div class="spin"></div> Loading…</div>';
+  try{
+    const d=await api('synclog');
+    if(!d.length){box.innerHTML=empty('📜','No logs yet','Run a sync to generate activity.');return;}
+    let rows=d.map(l=>`<tr>
+      <td class="tag">${l.Timestamp}</td><td><b>${esc(l.Action)}</b></td>
+      <td>${esc(l.ConnID||'—')}</td><td>${fmt(l.RowsScanned)}</td><td>${fmt(l.IssuesFound)}</td>
+      <td><span class="pill ${l.Status==='OK'?'on':'high'}">${l.Status}</span></td>
+      <td class="tag">${esc(l.Detail||'')}</td></tr>`).join('');
+    box.innerHTML=`<div class="tbl-wrap"><table><thead><tr>
+      <th>Time</th><th>Action</th><th>Conn</th><th>Rows</th><th>Issues</th><th>Status</th><th>Detail</th>
+      </tr></thead><tbody>${rows}</tbody></table></div>`;
+  }catch(err){box.innerHTML=errBox(err);}
+}
+
+/* ---------- SYNC ---------- */
+async function runSync(){
+  const btn=document.getElementById('syncBtn'),ic=document.getElementById('syncIc');
+  btn.disabled=true;ic.style.display='inline-block';ic.style.animation='rot .7s linear infinite';
+  try{
+    const d=await api('sync');
+    const tot=d.connections.reduce((a,c)=>a+(c.issues||0),0);
+    toast(`Sync done · ${d.connections.length} sheet(s) · ${tot} issue(s)`,'ok');
+    loadOverview();
+  }catch(e){toast(e.message,'err');}
+  finally{btn.disabled=false;ic.style.animation='';}
+}
+
+/* ---------- API SETTINGS ---------- */
+function fillApiCfg(){
+  document.getElementById('s_url').value=API_URL||'';
+  document.getElementById('s_token').value=API_TOKEN||'';
+}
+function saveApiCfg(){
+  const u=document.getElementById('s_url').value.trim();
+  const t=document.getElementById('s_token').value.trim();
+  if(!u){toast('Enter the web app URL','warn');return;}
+  try{ localStorage.setItem('ci_api_url',u); localStorage.setItem('ci_api_token',t); }catch(e){}
+  API_URL=u; API_TOKEN=t;
+  document.getElementById('setupBanner').classList.remove('show');
+  toast('API saved & connected','ok');
+  testApiCfg();
+}
+async function testApiCfg(){
+  const st=document.getElementById('s_status'), info=document.getElementById('s_info');
+  st.textContent='Testing…'; st.style.color='var(--muted)';
+  try{
+    const d=await api('overview');
+    st.textContent='✓ Connected'; st.style.color='var(--green)';
+    info.style.display='block';
+    info.innerHTML=`<b style="color:var(--green)">Backend reachable.</b><br>
+      Sheets: ${d.connectedSheets} · Records: ${fmt(d.totalRecords)} · Open issues: ${d.openIssues} · Last sync: ${d.lastSync}`;
+  }catch(e){
+    st.textContent='✕ '+e.message; st.style.color='var(--red)';
+    info.style.display='block';
+    info.innerHTML=`<b style="color:var(--red)">Could not reach backend.</b><br>Check the URL ends in /exec, token matches, and deployment access = Anyone.`;
   }
-  api({ action: 'boot' }).then(function(r){
-    if(!r.ok) throw new Error(r.error || 'Boot failed');
-    ST.machines = r.machines || [];
-    ST.employees = r.employees || [];
-    ST.items = r.items || [];
-    ST.last = r.last || {};
-    ST.weeklyDays = r.weekly_days || 7;
-    ST.monthlyDays = r.monthly_days || 30;
-    ST.version = r.version;
-    $('coName').textContent = r.company || 'Machine Maintenance';
-    $('whoLine').textContent = r.app || '';
-    $('verFoot').textContent = (r.company || '') + ' · ' + (r.app || '') + ' · v' + r.version;
-    fillEmployees();
-    fillMachines();
-    banner('ok', 'Connected ✅');
-    setTimeout(function(){ banner('', ''); }, 2200);
-  }).catch(function(e){
-    banner('err', esc(e.message) + ' &nbsp;<a href="#" onclick="askUrl();return false">Set URL</a>');
-  });
+}
+function clearApiCfg(){
+  try{ localStorage.removeItem('ci_api_url'); localStorage.removeItem('ci_api_token'); }catch(e){}
+  API_URL=''; API_TOKEN='';
+  document.getElementById('s_url').value=''; document.getElementById('s_token').value='';
+  document.getElementById('s_status').textContent='Cleared';
+  document.getElementById('s_info').style.display='none';
+  showSetup(); toast('API config cleared','warn');
 }
 
-function banner(cls, html){
-  var b = $('banner');
-  b.className = cls;
-  b.innerHTML = html;
-}
+/* ---------- utils ---------- */
+function fmt(n){n=Number(n)||0;return n.toLocaleString('en-IN');}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function isOn(v){return v===true||String(v).toUpperCase()==='TRUE'||String(v)==='1';}
+function shortTime(s){if(!s||s==='never')return 'never';const p=String(s).split(' ');return p.length>1?p[0]+' '+p[1]:s;}
+function empty(ic,title,sub){return `<div class="card"><div class="empty"><div class="ic">${ic}</div><b>${title}</b>${sub||''}</div></div>`;}
+function errBox(err){return `<div class="card"><div class="empty"><div class="ic">⚠️</div><b>Could not load</b>${esc(err.message)}<br><br><button class="btn" onclick="loadOverview()">Retry</button></div></div>`;}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
 
-function askUrl(){
-  $('mExtra').innerHTML = '<input id="urlIn" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(API) + '">';
-  modal('Set GAS URL', 'Paste the web app /exec URL.', 'Save', function(){}, 'Cancel');
-  $('mYes').onclick = function(){
-    var v = ($('urlIn') ? $('urlIn').value : '').trim();
-    if(v.indexOf('/exec') < 0){ toast('URL must end with /exec', true); return; }
-    localStorage.setItem('mmc_api', v);
-    location.reload();
-  };
-}
-
-function fillEmployees(){
-  var s = $('empSel');
-  s.innerHTML = '<option value="">— Select your name —</option>';
-  ST.employees.forEach(function(e){
-    var o = document.createElement('option');
-    o.value = e.name;
-    o.textContent = e.name + (e.role ? ' · ' + e.role : '');
-    s.appendChild(o);
-  });
-  var saved = localStorage.getItem('mmc_emp');
-  if(saved){ s.value = saved; if(s.value) onEmp(); }
-}
-
-function fillMachines(){
-  var opts = '<option value="">— Select machine —</option>';
-  ST.machines.forEach(function(m){
-    opts += '<option value="' + esc(m.machine_id) + '">' + esc(m.name) +
-            (m.location ? ' — ' + esc(m.location) : '') + '</option>';
-  });
-  opts += '<option value="__OTHER__">➕ Other / not in list</option>';
-  $('macSel').innerHTML = opts;
-  var f = '<option value="">All machines</option>';
-  ST.machines.forEach(function(m){ f += '<option value="' + esc(m.machine_id) + '">' + esc(m.name) + '</option>'; });
-  $('fMac').innerHTML = f;
-}
-
-/* ---------------- flow ---------------- */
-function onEmp(){
-  ST.emp = $('empSel').value;
-  localStorage.setItem('mmc_emp', ST.emp);
-  if(ST.emp){
-    $('cardMode').classList.remove('hide');
-    $('cardMachine').classList.remove('hide');
-  }
-}
-
-function setMode(m){
-  ST.mode = m;
-  $('tPrd').classList.toggle('on', m === 'Periodic');
-  $('tMnt').classList.toggle('on', m === 'Maintenance');
-  ST.answers = {};
-  renderChecklist();
-}
-
-function onMachine(){
-  var v = $('macSel').value;
-  if(v === '__OTHER__'){
-    ST.machine = null;
-    $('otherBox').classList.remove('hide');
-    $('macInfo').textContent = '';
-  }else{
-    $('otherBox').classList.add('hide');
-    ST.otherText = '';
-    ST.machine = null;
-    for(var i=0;i<ST.machines.length;i++){ if(ST.machines[i].machine_id === v) ST.machine = ST.machines[i]; }
-    if(ST.machine){
-      var m = ST.machine, bits = [];
-      if(m.make) bits.push(m.make);
-      if(m.hp) bits.push(m.hp);
-      if(m.voltage) bits.push(m.voltage + 'V');
-      if(m.rpm) bits.push(m.rpm + ' RPM');
-      $('macInfo').textContent = bits.join(' · ');
-    }else{
-      $('macInfo').textContent = '';
-    }
-  }
-  ST.answers = {};
-  renderChecklist();
-}
-
-function onOther(){ ST.otherText = $('macOther').value.trim(); renderChecklist(); }
-
-function curType(){
-  if(ST.machine) return ST.machine.type || 'MOTOR';
-  return $('macOtherType').value || 'MOTOR';
-}
-function hasMachine(){ return !!(ST.machine || ST.otherText); }
-
-function dueInfo(freq){
-  if(freq === 'Daily') return { due: true, last: lastDone('Daily') };
-  var days = (freq === 'Weekly') ? ST.weeklyDays : ST.monthlyDays;
-  var l = lastDone(freq);
-  return { due: daysBetween(l, todayStr()) >= days, last: l };
-}
-function lastDone(freq){
-  var mid = ST.machine ? ST.machine.machine_id : '';
-  if(!mid || !ST.last[mid]) return '';
-  return ST.last[mid][freq] || '';
-}
-
-function renderChecklist(){
-  var show = hasMachine();
-  $('checkArea').classList.toggle('hide', !(show && ST.mode === 'Periodic'));
-  $('bdArea').classList.toggle('hide', !(show && ST.mode === 'Maintenance'));
-  $('cardExtra').classList.toggle('hide', !show);
-  $('stickyBar').classList.toggle('hide', !show);
-  if(!show) return;
-
-  if(ST.mode === 'Maintenance'){ updateProgress(); return; }
-
-  var type = curType();
-  var freqs = ['Daily','Weekly','Monthly'];
-  var html = '';
-
-  freqs.forEach(function(f){
-    var list = ST.items.filter(function(i){ return i.type === type && i.freq === f; });
-    if(!list.length) return;
-    var di = dueInfo(f);
-    var open = (f === 'Daily' || di.due);
-    var chip = (f === 'Daily')
-      ? '<span class="chip due">EVERY DAY</span>'
-      : (di.due ? '<span class="chip due">DUE NOW</span>'
-                : '<span class="chip done">DONE ' + esc(di.last || '—') + '</span>');
-
-    html += '<div class="grp' + (open ? ' open' : '') + '" id="grp' + f + '">' +
-      '<div class="grph" onclick="toggleGrp(\'' + f + '\')">' +
-        '<b>' + f.toUpperCase() + '</b>' + chip +
-        '<span class="chip cnt" id="cnt' + f + '">0/' + list.length + '</span>' +
-        '<span class="arw">▼</span>' +
-      '</div><div class="grpb">';
-
-    list.forEach(function(it){
-      html += '<div class="item" id="it_' + esc(it.item_id) + '">' +
-        '<div class="en">' + esc(it.item_en) + '</div>' +
-        (it.item_bn ? '<div class="bn">' + esc(it.item_bn) + '</div>' : '') +
-        (it.needs_tool ? '<div class="tag">🔧 NEEDS INSTRUMENT · ' + esc(it.tier) + '</div>' : '') +
-        '<div class="opts">' +
-          '<button class="opt" data-r="OK"     onclick="pick(\'' + it.item_id + '\',\'OK\')">✅ OK</button>' +
-          '<button class="opt" data-r="Not OK" onclick="pick(\'' + it.item_id + '\',\'Not OK\')">❌ Not OK</button>' +
-          '<button class="opt" data-r="N/A"    onclick="pick(\'' + it.item_id + '\',\'N/A\')">➖ N/A</button>' +
-        '</div>' +
-        '<div class="rmk" id="rmk_' + esc(it.item_id) + '">' +
-          '<input placeholder="What is the problem? / কী সমস্যা?" oninput="setRemark(\'' + it.item_id + '\',this.value)">' +
-        '</div>' +
-      '</div>';
-    });
-    html += '</div></div>';
-  });
-
-  if(!html) html = '<div class="card"><p class="hint">No check items for this machine type. Add rows in the MMC_CheckItems sheet.</p></div>';
-  $('checkArea').innerHTML = html;
-  updateProgress();
-}
-
-function toggleGrp(f){ $('grp' + f).classList.toggle('open'); }
-
-function pick(itemId, result){
-  var it = null;
-  for(var i=0;i<ST.items.length;i++){ if(ST.items[i].item_id === itemId) it = ST.items[i]; }
-  if(!it) return;
-  var prev = ST.answers[itemId] || {};
-  ST.answers[itemId] = {
-    item_id: itemId, freq: it.freq, tier: it.tier,
-    item_en: it.item_en, item_bn: it.item_bn,
-    result: result, remark: prev.remark || ''
-  };
-  var box = $('it_' + itemId);
-  var btns = box.querySelectorAll('.opt');
-  for(var b=0;b<btns.length;b++){
-    var r = btns[b].getAttribute('data-r');
-    btns[b].className = 'opt' + (r === result ? (r === 'OK' ? ' on-ok' : (r === 'Not OK' ? ' on-bad' : ' on-na')) : '');
-  }
-  var rm = $('rmk_' + itemId);
-  if(result === 'Not OK' || result === 'N/A') rm.classList.add('show'); else rm.classList.remove('show');
-  updateProgress();
-}
-
-function setRemark(itemId, val){
-  if(ST.answers[itemId]) ST.answers[itemId].remark = val;
-}
-
-function updateProgress(){
-  if(ST.mode === 'Maintenance'){
-    $('progSum').textContent = 'Breakdown entry';
-    $('submitBtn').textContent = 'Save breakdown 🛠';
-    return;
-  }
-  var type = curType();
-  ['Daily','Weekly','Monthly'].forEach(function(f){
-    var list = ST.items.filter(function(i){ return i.type === type && i.freq === f; });
-    if(!list.length || !$('cnt' + f)) return;
-    var done = list.filter(function(i){ return ST.answers[i.item_id]; }).length;
-    $('cnt' + f).textContent = done + '/' + list.length;
-  });
-  var daily = ST.items.filter(function(i){ return i.type === type && i.freq === 'Daily'; });
-  var dDone = daily.filter(function(i){ return ST.answers[i.item_id]; }).length;
-  var bad = Object.keys(ST.answers).filter(function(k){ return ST.answers[k].result === 'Not OK'; }).length;
-  $('progSum').textContent = 'Daily ' + dDone + '/' + daily.length + (bad ? ' · ⚠ ' + bad : '');
-  $('submitBtn').textContent = 'Submit ✅';
-}
-
-/* ---------------- submit ---------------- */
-function submitEntry(){
-  if(!ST.emp){ toast('Select your name first', true); return; }
-  if(!hasMachine()){ toast('Select a machine first', true); return; }
-
-  if(ST.mode === 'Maintenance'){
-    if(!$('bdProblem').value){ toast('Select problem type', true); return; }
-    if(!$('bdDesc').value.trim()){ toast('Describe the problem', true); return; }
-    return doSubmit();
-  }
-
-  var type = curType();
-  var daily = ST.items.filter(function(i){ return i.type === type && i.freq === 'Daily'; });
-  var missing = daily.filter(function(i){ return !ST.answers[i.item_id]; });
-  if(missing.length){
-    toast(missing.length + ' daily item left · ' + missing.length + ' টি বাকি আছে', true);
-    var g = $('grpDaily'); if(g) g.classList.add('open');
-    var el = $('it_' + missing[0].item_id);
-    if(el) el.scrollIntoView({ behavior:'smooth', block:'center' });
-    return;
-  }
-
-  var pend = [];
-  ['Weekly','Monthly'].forEach(function(f){
-    var list = ST.items.filter(function(i){ return i.type === type && i.freq === f; });
-    if(!list.length) return;
-    var answered = list.filter(function(i){ return ST.answers[i.item_id]; }).length;
-    if(dueInfo(f).due && answered < list.length) pend.push(f + ' (' + answered + '/' + list.length + ')');
-  });
-
-  if(pend.length){
-    modal('Pending checks', 'These are due but not finished:<br><b>' + esc(pend.join(', ')) +
-      '</b><br><br>Submit anyway? The report will show them as not done.',
-      'Submit anyway', doSubmit, 'Go back');
-    return;
-  }
-  doSubmit();
-}
-
-function doSubmit(){
-  var btn = $('submitBtn');
-  btn.disabled = true;
-  btn.textContent = 'Saving…';
-
-  var payload = {
-    action: 'submit',
-    mode: ST.mode,
-    emp_name: ST.emp,
-    machine_id: ST.machine ? ST.machine.machine_id : '',
-    machine_other: ST.machine ? '' : ST.otherText,
-    running_hrs: $('runHrs').value.trim(),
-    remarks: $('remarks').value.trim(),
-    answers: Object.keys(ST.answers).map(function(k){ return ST.answers[k]; })
-  };
-
-  if(ST.mode === 'Maintenance'){
-    payload.breakdown = {
-      problem: $('bdProblem').value,
-      description: $('bdDesc').value.trim(),
-      action: $('bdAction').value.trim(),
-      parts: $('bdParts').value.trim(),
-      cost: $('bdCost').value.trim(),
-      vendor: $('bdVendor').value.trim(),
-      down_from: $('bdFrom').value,
-      down_to: $('bdTo').value,
-      status: $('bdStatus').value
-    };
-  }
-
-  api(payload).then(function(r){
-    btn.disabled = false;
-    updateProgress();
-    if(!r.ok){ toast(r.error || 'Save failed', true); return; }
-    showDone(r);
-  }).catch(function(e){
-    btn.disabled = false;
-    updateProgress();
-    toast(e.message, true);
-  });
-}
-
-function showDone(r){
-  var body = 'Entry <b>' + esc(r.entry_id) + '</b> saved.<br>' +
-    (ST.mode === 'Periodic'
-      ? ('✅ OK: ' + r.ok_count + ' &nbsp; ❌ Not OK: ' + r.not_ok + ' &nbsp; ➖ N/A: ' + r.na)
-      : 'Breakdown recorded.');
-  $('mExtra').innerHTML =
-    '<button class="btn ghost" style="margin-top:10px" onclick="openReport(\'' + r.entry_id + '\')">Open A4 report 🖨</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="downloadPdf(\'' + r.entry_id + '\',this)">Download PDF ⬇</button>';
-  modal('Saved ✅', body, 'New entry', function(){ resetForm(); });
-}
-
-function openReport(id){ window.open(API + '?report=' + encodeURIComponent(id), '_blank'); }
-
-function downloadPdf(id, btn){
-  btn.disabled = true;
-  btn.textContent = 'Building PDF…';
-  api({ action:'makePdf', entry_id:id }).then(function(r){
-    btn.disabled = false;
-    btn.textContent = 'Download PDF ⬇';
-    if(!r.ok){ toast(r.error || 'PDF failed', true); return; }
-    var bin = atob(r.b64), arr = new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
-    var url = URL.createObjectURL(new Blob([arr], { type:'application/pdf' }));
-    var a = document.createElement('a');
-    a.href = url; a.download = r.name; a.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  }).catch(function(e){
-    btn.disabled = false;
-    btn.textContent = 'Download PDF ⬇';
-    toast(e.message, true);
-  });
-}
-
-function resetForm(){
-  ST.answers = {};
-  ST.machine = null;
-  ST.otherText = '';
-  $('macSel').value = '';
-  $('macOther').value = '';
-  $('otherBox').classList.add('hide');
-  $('macInfo').textContent = '';
-  $('runHrs').value = '';
-  $('remarks').value = '';
-  ['bdProblem','bdDesc','bdAction','bdParts','bdCost','bdVendor','bdFrom','bdTo'].forEach(function(id){ $(id).value = ''; });
-  $('checkArea').innerHTML = '';
-  renderChecklist();
-  api({ action:'boot' }).then(function(r){ if(r.ok) ST.last = r.last || {}; }).catch(function(){});
-  window.scrollTo({ top:0, behavior:'smooth' });
-}
-
-/* ---------------- records ---------------- */
-function go(p){
-  $('pgNew').classList.toggle('hide', p !== 'new');
-  $('pgRec').classList.toggle('hide', p !== 'rec');
-  $('tabNew').classList.toggle('on', p === 'new');
-  $('tabRec').classList.toggle('on', p === 'rec');
-  $('stickyBar').classList.toggle('hide', p !== 'new' || !hasMachine());
-  if(p === 'rec') loadEntries();
-}
-
-function loadEntries(){
-  $('entList').className = 'loading';
-  $('entList').textContent = 'Loading…';
-  api({ action:'listEntries', from:$('fFrom').value, to:$('fTo').value, machine_id:$('fMac').value, limit:60 })
-    .then(function(r){
-      if(!r.ok){ $('entList').textContent = r.error || 'Failed'; return; }
-      if(!r.entries.length){ $('entList').textContent = 'No entries yet.'; return; }
-      $('entList').className = '';
-      $('entList').innerHTML = r.entries.map(function(e){
-        var bad = Number(e.not_ok) > 0;
-        return '<div class="ent" onclick="openReport(\'' + esc(e.entry_id) + '\')">' +
-          '<span class="dot' + (bad ? ' bad' : '') + '"></span>' +
-          '<div><div class="n">' + esc(e.machine_name || e.machine_id || '—') + '</div>' +
-          '<div class="m">' + esc(e.entry_id) + ' · ' + esc(e.emp_name) + ' · ' + esc(e.mode) +
-          (e.freqs ? ' · ' + esc(e.freqs) : '') + '</div></div>' +
-          '<div class="r">' + esc(e.date) + '<br>' + (bad ? '⚠ ' + esc(e.not_ok) : '✅') + '</div></div>';
-      }).join('');
-    }).catch(function(e){ $('entList').textContent = e.message; });
-}
-
-/* ---------------- init ---------------- */
-$('mask').addEventListener('click', function(e){ if(e.target === this) closeModal(); });
-boot();
+/* ---------- boot ---------- */
+if(!API_URL){
+  showSetup();
+  document.getElementById('ov-body').innerHTML=empty('⚙️','Backend not connected','Open <b style="color:var(--acc-2)">Settings</b> in the dock to add your URL + token.');
+  const sBtn=document.querySelector('.dock-item[data-page="settings"]'); if(sBtn) sBtn.click();
+}else{loadOverview();}
 </script>
 </body>
 </html>
